@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Платформа данных — подготовка данных для аналитики и ИИ</title>
+<meta name="claude:search" content="Одностраничный сайт B2B Data Lakehouse-платформы на русском языке. Объясняет, как платформа готовит данные для аналитики и RAG: потоки на SQL и Spark, проверки кода, каталог, lineage, контроль качества. Есть вкладки с иллюстрацией продукта, FAQ и запрос демо.">
+<meta name="description" content="Платформа для создания потоков на SQL и Spark, каталога данных, происхождения на уровне атрибутов и контроля качества. Подготовленные данные доступны через API для RAG.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ctext y='13' font-size='13'%3E🔷%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#F5F7F9;--surf:#fff;--ink:#1C232B;--mut:#5B6773;--line:#DCE2E8;--acc:#0A6E83;--acc2:#E3F2F5;--dk:#10161D;--dk2:#1B2530;--ok:#3FB58A;--warn:#E0A33A;
+--f:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--m:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-behavior:smooth;scroll-padding-top:calc(76px + env(safe-area-inset-top,0px));color-scheme:light}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;font-family:var(--f);color:var(--ink);background:var(--bg);line-height:1.55;font-size:17px;-webkit-text-size-adjust:100%}
+h1,h2,h3{line-height:1.12;letter-spacing:-.02em;margin:0 0 .5em}
+h1{font-size:clamp(2.1rem,5vw,3.6rem);font-weight:750}
+h2{font-size:clamp(1.7rem,3.4vw,2.5rem);font-weight:720;max-width:20ch}
+h3{font-size:1.12rem;font-weight:650;letter-spacing:-.01em}
+p{margin:0 0 1em;max-width:62ch}
+a{color:inherit}
+.wrap{max-width:1160px;margin:0 auto;padding:0 clamp(18px,4vw,32px)}
+section{padding:clamp(56px,8vw,104px) 0}
+.lead{color:var(--mut);font-size:1.1rem}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px;border-radius:4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 22px;border-radius:10px;font:inherit;font-weight:600;font-size:1rem;border:1.5px solid var(--ink);background:var(--ink);color:#fff;text-decoration:none;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+.btn:hover{background:var(--acc);border-color:var(--acc)}
+.btn.sec{background:transparent;color:var(--ink)}
+.btn.sec:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+header{position:sticky;top:0;z-index:20;background:rgba(245,247,249,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.bar{display:flex;align-items:center;justify-content:space-between;height:68px;gap:16px}
+.logo{font-weight:760;text-decoration:none;display:flex;align-items:center;gap:10px;letter-spacing:-.02em}
+.logo svg{flex:none}
+nav ul{display:flex;gap:28px;list-style:none;margin:0;padding:0}
+nav a{text-decoration:none;color:var(--mut);font-weight:550;font-size:.97rem}
+nav a:hover{color:var(--ink)}
+.menu{display:none;background:none;border:1.5px solid var(--line);border-radius:10px;width:46px;height:46px;cursor:pointer;color:var(--ink)}
+.hdr-cta{min-height:40px;padding:0 16px;font-size:.93rem}
+@media(max-width:860px){
+.menu{display:inline-flex;align-items:center;justify-content:center}
+nav{position:absolute;left:0;right:0;top:100%;background:var(--surf);border-bottom:1px solid var(--line);display:none;padding:8px clamp(18px,4vw,32px) 16px}
+nav.open{display:block}
+nav ul{flex-direction:column;gap:0}
+nav a{display:block;padding:14px 0;border-bottom:1px solid var(--line);color:var(--ink)}
+.hdr-cta{display:none}}
+.hero{padding-top:clamp(40px,6vw,80px)}
+.hero-g{display:grid;grid-template-columns:1fr 1.05fr;gap:clamp(28px,5vw,64px);align-items:center}
+.hero .lead{font-size:1.2rem}
+.cta-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.panel{background:var(--dk);color:#E7EDF3;border-radius:18px;padding:clamp(14px,2.4vw,24px);min-width:0}
+.panel svg{display:block;width:100%;height:auto}
+.cap{font-size:.82rem;color:#8C9AA8;margin:12px 2px 0}
+@media(max-width:900px){.hero-g{grid-template-columns:1fr}}
+.problems{display:grid;grid-template-columns:repeat(2,1fr);gap:0;border-top:1px solid var(--line);margin-top:36px}
+.problems div{padding:22px 24px 22px 0;border-bottom:1px solid var(--line)}
+.problems div:nth-child(odd){border-right:1px solid var(--line)}
+.problems div:nth-child(even){padding-left:24px}
+.problems p{color:var(--mut);margin:0;font-size:.98rem}
+@media(max-width:700px){.problems{grid-template-columns:1fr}.problems div,.problems div:nth-child(even){padding:18px 0;border-right:0!important}}
+.flow{list-style:none;margin:36px 0 0;padding:0;display:grid;grid-template-columns:repeat(6,1fr);gap:10px;counter-reset:s}
+.flow li{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:16px 14px;font-weight:620;font-size:.95rem;position:relative;counter-increment:s}
+.flow li::before{content:counter(s);display:block;color:var(--acc);font-weight:700;margin-bottom:6px}
+.flow li span{display:block;font-weight:450;color:var(--mut);font-size:.86rem;margin-top:4px}
+.flow.four{grid-template-columns:repeat(4,1fr)}
+.flow.four li{padding:18px 16px;font-size:1rem}
+.flow.four li span{font-size:.92rem;line-height:1.5}
+@media(max-width:900px){.flow.four{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.flow.four{grid-template-columns:1fr}}
+.mgmt{margin-top:12px;border:1.5px dashed var(--acc);border-radius:12px;padding:16px 20px;background:var(--acc2);display:flex;gap:16px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.mgmt b{color:var(--acc)}
+.mgmt p{margin:0;font-size:.95rem;max-width:72ch}
+@media(max-width:900px){.flow{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.flow{grid-template-columns:1fr}}
+.feat{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:36px}
+.feat article{background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:24px}
+.feat article:nth-child(1),.feat article:nth-child(6){grid-column:span 1}
+.feat p{margin:0 0 .7em;font-size:.97rem}
+.feat .why{color:var(--mut);border-top:1px solid var(--line);padding-top:.7em;margin:0}
+@media(max-width:960px){.feat{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){.feat{grid-template-columns:1fr}}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:28px 0 16px}
+.tabs button{font:inherit;font-weight:600;font-size:.95rem;padding:9px 18px;border-radius:999px;border:1.5px solid var(--line);background:var(--surf);color:var(--ink);cursor:pointer;min-height:44px}
+.tabs button[aria-selected=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.stage{min-height:340px;overflow-x:auto}
+.stage h3{color:#fff;font-size:1rem;margin-bottom:.9em}
+.dag{display:flex;gap:clamp(10px,3vw,36px);align-items:stretch;min-width:640px}
+.dag .col{display:flex;flex-direction:column;gap:10px;justify-content:center;flex:1}
+.node{background:var(--dk2);border:1px solid #2E3B49;border-radius:10px;padding:10px 12px;font-family:var(--m);font-size:.82rem}
+.node small{display:block;color:#8C9AA8;font-family:var(--f);font-size:.75rem;margin-top:2px}
+.node.t{border-color:var(--acc);background:#10303A}
+.arrow{align-self:center;color:#5F7284;font-size:1.3rem}
+table.cat{width:100%;border-collapse:collapse;font-size:.88rem;min-width:560px}
+table.cat th,table.cat td{text-align:left;padding:9px 10px;border-bottom:1px solid #2A3744;vertical-align:top}
+table.cat th{color:#8C9AA8;font-weight:550}
+table.cat td:first-child{font-family:var(--m)}
+.meta{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:.86rem;color:#B7C3CF;margin-bottom:14px}
+.tag{display:inline-block;border-radius:6px;padding:2px 8px;font-size:.78rem;background:#10303A;color:#8FD3E1}
+.tag.ok{background:#12372B;color:#7FDCB5}.tag.w{background:#3E3015;color:#F0C46E}
+.lin{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;min-width:640px;font-family:var(--m);font-size:.82rem}
+.lin ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.lin li{background:var(--dk2);border:1px solid #2E3B49;border-radius:8px;padding:9px 11px}
+.lin li.hl{border-color:var(--acc);background:#10303A}
+.lin h4{margin:0 0 10px;font:600 .8rem var(--f);color:#8C9AA8}
+.checks{list-style:none;margin:0;padding:0;min-width:520px}
+.checks li{display:grid;grid-template-columns:1fr auto;gap:12px;padding:11px 0;border-bottom:1px solid #2A3744;font-size:.9rem}
+.checks small{display:block;color:#8C9AA8}
+.ai{background:var(--ink);color:#EAF0F5}
+.ai h2{color:#fff}.ai .lead{color:#AAB7C3}
+.ai-g{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,64px);align-items:start}
+.ai ul{list-style:none;margin:0;padding:0}
+.ai li{padding:14px 0;border-bottom:1px solid #35424F}
+.ai li b{display:block;color:#fff}
+.ai li span{color:#AAB7C3;font-size:.95rem}
+.note{font-size:.9rem;color:#8C9AA8}
+@media(max-width:860px){.ai-g{grid-template-columns:1fr}}
+.dep{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:32px}
+.dep>div{background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:24px}
+.dep p{margin:0;color:var(--mut);font-size:.97rem}
+.src{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:22px;align-items:center}
+.src span{font-weight:620}
+.chip{display:inline-block;border:1px solid var(--line);background:var(--surf);border-radius:8px;padding:5px 12px;font-weight:600;font-size:.92rem;margin-right:6px}
+.chip.plan{border-style:dashed;color:var(--mut);font-weight:500}
+@media(max-width:700px){.dep{grid-template-columns:1fr}}
+.faq{max-width:820px;margin-top:28px}
+details{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;padding:20px 40px 20px 0;font-weight:650;list-style:none;position:relative;font-size:1.05rem}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";position:absolute;right:6px;top:16px;font-size:1.5rem;color:var(--acc);transition:transform .2s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{color:var(--mut);padding-bottom:6px}
+.final{background:var(--acc2);text-align:center}
+.final h2,.final p{margin-left:auto;margin-right:auto;max-width:24ch}
+.final p{max-width:56ch;color:var(--mut)}
+footer{padding:36px 0;border-top:1px solid var(--line);color:var(--mut);font-size:.92rem}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 32px}
+footer b{color:var(--ink)}
+dialog{border:0;border-radius:16px;padding:28px;max-width:min(460px,calc(100vw - 32px));box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(16,22,29,.6)}
+dialog h2{font-size:1.4rem}
+dialog p{color:var(--mut);font-size:.97rem}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header>
+<div class="wrap bar">
+<a class="logo" href="#top" aria-label="На главную"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="5" cy="5" r="3.2" fill="#0A6E83"/><circle cx="5" cy="21" r="3.2" fill="#0A6E83"/><circle cx="21" cy="13" r="3.2" fill="#1C232B"/><path d="M8 6l10 6M8 20l10-6" stroke="#1C232B" stroke-width="1.8" fill="none"/></svg><span data-name>Платформа данных</span></a>
+<nav id="nav" aria-label="Основная навигация"><ul>
+<li><a href="#features">Возможности</a></li><li><a href="#how">Как работает</a></li><li><a href="#ai">Для ИИ</a></li><li><a href="#deploy">Развёртывание</a></li></ul></nav>
+<div style="display:flex;gap:10px;align-items:center">
+<button class="btn hdr-cta" data-demo>Запросить демо</button>
+<button class="menu" id="menu" aria-expanded="false" aria-controls="nav" aria-label="Открыть меню"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+</div>
+</div>
+</header>
+
+<main id="top">
+<section class="hero"><div class="wrap hero-g">
+<div>
+<h1>Превратите разрозненные данные в актив для аналитики и ИИ</h1>
+<p class="lead">Создавайте потоки на SQL и Spark, контролируйте качество и происхождение данных, предоставляйте подготовленные наборы для RAG — в единой платформе.</p>
+<div class="cta-row"><button class="btn" data-demo>Запросить демо</button><a class="btn sec" href="#features">Посмотреть возможности</a></div>
+</div>
+<div class="panel">
+<svg viewBox="0 0 520 330" role="img" aria-label="Схема: источники, задачи, проверки и выполнение, API; каталог и lineage связаны со всеми этапами">
+<g font-family="ui-monospace,Menlo,Consolas,monospace" font-size="12" fill="#E7EDF3">
+<g stroke="#5F7284" stroke-width="1.5" fill="none"><path d="M118 62h42M118 112h42M118 162h42"/><path d="M270 62l30 40M270 112h30M270 162l30-40"/><path d="M400 112h30"/></g>
+<rect x="14" y="40" width="104" height="44" rx="8" fill="#1B2530" stroke="#2E3B49"/><text x="30" y="67">PostgreSQL</text>
+<rect x="14" y="90" width="104" height="44" rx="8" fill="#1B2530" stroke="#2E3B49"/><text x="30" y="117">MongoDB</text>
+<rect x="14" y="140" width="104" height="44" rx="8" fill="#1B2530" stroke="#2E3B49" stroke-dasharray="4 3"/><text x="30" y="167" fill="#8C9AA8">Excel · в планах</text>
+<rect x="160" y="40" width="110" height="44" rx="8" fill="#10303A" stroke="#0A6E83"/><text x="176" y="67">stg_orders</text>
+<rect x="160" y="90" width="110" height="44" rx="8" fill="#10303A" stroke="#0A6E83"/><text x="176" y="117">stg_customers</text>
+<rect x="160" y="140" width="110" height="44" rx="8" fill="#10303A" stroke="#0A6E83"/><text x="176" y="167">stg_items</text>
+<rect x="300" y="90" width="100" height="44" rx="8" fill="#10303A" stroke="#0A6E83"/><text x="316" y="117">mart_sales</text>
+<rect x="430" y="90" width="76" height="44" rx="8" fill="#1B2530" stroke="#3FB58A"/><text x="448" y="117" fill="#7FDCB5">API</text>
+<rect x="14" y="236" width="492" height="62" rx="10" fill="none" stroke="#0A6E83" stroke-dasharray="5 4"/>
+<text x="30" y="262" fill="#8FD3E1" font-family="system-ui,sans-serif" font-size="13" font-weight="600">Каталог · Lineage · Контроль качества</text>
+<text x="30" y="282" fill="#8C9AA8" font-family="system-ui,sans-serif" font-size="12">Связанные сервисы управления данными</text>
+<g stroke="#0A6E83" stroke-dasharray="3 3"><path d="M65 184v52M215 184v52M350 134v102M468 134v102"/></g>
+</g></svg>
+<p class="cap">Иллюстрация возможностей платформы</p>
+</div>
+</div></section>
+
+<section id="problem" style="background:var(--surf)"><div class="wrap">
+<h2>ИИ начинается не с модели, а с подготовленных данных</h2>
+<p class="lead">Если у вас узнаёте себя хотя бы в нескольких пунктах — платформа создана для этого.</p>
+<div class="problems">
+<div><h3>Данные разрознены по системам</h3><p>Чтобы собрать единую картину, приходится сводить источники вручную.</p></div>
+<div><h3>Подготовка требует ручной работы</h3><p>Отдельные интеграции и скрипты тяжело поддерживать и повторять.</p></div>
+<div><h3>Неясно происхождение показателя</h3><p>Трудно понять, откуда взялось значение и что затронет изменение.</p></div>
+<div><h3>Качество и актуальность — в разных местах</h3><p>Проверки разбросаны, а результаты трудно увидеть вместе.</p></div>
+</div>
+<p style="margin-top:28px;color:var(--mut)">От ИИ-пилота к регулярному использованию помогает перейти управляемая подготовка данных.</p>
+</div></section>
+
+<section id="how"><div class="wrap">
+<h2>Единый процесс от источника до API</h2>
+<p class="lead">Разработка, проверка, выполнение, описание и предоставление данных — связанные шаги одной платформы.</p>
+<ol class="flow">
+<li>Источники<span>PostgreSQL, MongoDB</span></li>
+<li>Задачи и зависимости<span>SQL, Spark SQL, PySpark; граф задач (DAG)</span></li>
+<li>Проверки кода<span>формальные и с ИИ-анализом</span></li>
+<li>Выполнение и контроль качества<span>проверки после каждого шага</span></li>
+<li>Каталог и lineage<span>обновляются по успешным запускам</span></li>
+<li>API<span>для аналитики и RAG</span></li>
+</ol>
+<div class="mgmt"><p><b>Каталог, lineage и качество</b> — не последний этап цепочки, а связанные сервисы управления: они получают сведения после успешного выполнения и связаны единым идентификатором объекта.</p></div>
+</div></section>
+
+<section id="build" style="border-top:1px solid var(--line)"><div class="wrap">
+<h2>Как создаётся поток</h2>
+<p class="lead">Витрины строятся по слоям stage и mart. Путь от запроса до расписания состоит из четырёх шагов.</p>
+<ol class="flow four">
+<li>Пишете запрос<span>SQL-запрос витрины слоя stage или mart.</span></li>
+<li>Проверка ИИ-ассистентом<span>Код проверяется до публикации в продакшн, критические ошибки блокируют её.</span></li>
+<li>Описание и расписание<span>Описываете атрибуты по стандартам управления данными, создаёте объект и ставите его на расписание.</span></li>
+<li>Запуск и связи<span>Код передаётся на выполнение. После успешного запуска связи между сущностями хранилища формируются автоматически.</span></li>
+</ol>
+<p style="margin-top:24px">Кроме проверки, в платформе есть ИИ-помощник. Он знает контекст ваших данных и подсказывает, как правильно реализовать нужный ETL-процесс.</p>
+</div></section>
+
+<section id="features" style="background:var(--surf)"><div class="wrap">
+<h2>Возможности платформы</h2>
+<div class="feat">
+<article><h3>Потоки на SQL и Spark</h3><p>Вы пишете задачи на SQL, Spark SQL и PySpark и задаёте зависимости между ними. Платформа строит DAG — граф задач и зависимостей, — запускает и сопровождает его по расписанию.</p><p class="why">Регулярное обновление данных без отдельных интеграций. Есть предпросмотр, среды dev/test/prod, согласование изменений и откат.</p></article>
+<article><h3>ИИ-помощь и проверки перед публикацией</h3><p>Формальные проверки и ИИ-анализ смотрят синтаксис, наличие таблиц и полей, типы, соединения, права и потенциально опасные операции.</p><p class="why">Ошибки подсвечиваются заранее, а критические блокируют публикацию. Проверка носит технический характер. ИИ-помощник, который знает контекст данных, подскажет, как реализовать ETL-процесс.</p></article>
+<article><h3>Каталог и бизнес-описания</h3><p>Схема, типы, источник, владелец, время обновления и описания полей. ИИ предлагает описания при создании объекта, поля связываются с бизнес-терминами.</p><p class="why">Данные легче найти и понять, а за каждым объектом закреплён ответственный.</p></article>
+<article><h3>Происхождение данных до атрибутов</h3><p>Lineage показывает путь от итогового поля к исходному, преобразования и задачи. Строится с учётом фактических выполнений.</p><p class="why">Видно, откуда взялся показатель и какие объекты затронет изменение.</p></article>
+<article><h3>Контроль качества после каждого шага</h3><p>Проверки пропусков, уникальности, типов, допустимых значений, ссылочной целостности, актуальности, сверки и собственные SQL-проверки. Базовые контроли создаются автоматически.</p><p class="why">Реакция настраивается по критичности, уведомления приходят по email и в личный кабинет.</p></article>
+<article><h3>Версионируемые данные для RAG</h3><p>Подготовленные данные предоставляются через API. Версии фиксируются, доступны схема, описания полей, размер и число строк.</p><p class="why">ИИ-сценарии работают с описанным и регулярно обновляемым корпоративным контекстом.</p></article>
+</div>
+</div></section>
+
+<section id="demo"><div class="wrap">
+<h2>Как это выглядит</h2>
+<p class="lead">Сценарий нейтральный: клиенты, заказы, позиции заказа и справочник товаров.</p>
+<div class="tabs" role="tablist" aria-label="Иллюстрация продукта"></div>
+<div class="panel"><div class="stage" id="stage" role="tabpanel" tabindex="0"></div>
+<p class="cap">Иллюстрация возможностей платформы. Это не снимок реального интерфейса.</p></div>
+</div></section>
+
+<section id="ai" class="ai"><div class="wrap ai-g">
+<div>
+<h2>Данные для ИИ-сценариев с RAG</h2>
+<p class="lead">AI-ready данные — это подготовленные, описанные и регулярно обновляемые данные для конкретных ИИ-сценариев. RAG — работа ИИ с предоставленным корпоративным контекстом.</p>
+<p class="note">Платформа готовит и предоставляет данные. Она не заменяет модель и не гарантирует результат ИИ-проекта. Можно работать с локальной моделью или подключать модель через шлюз.</p>
+</div>
+<ul>
+<li><b>Описанные данные</b><span>Схема, типы и описания полей помогают понимать, что именно предоставляется.</span></li>
+<li><b>Контроль качества</b><span>Проверки выполняются после каждого шага потока.</span></li>
+<li><b>Версии</b><span>Версии данных фиксируются.</span></li>
+<li><b>Происхождение</b><span>Можно проследить, из чего получен набор.</span></li>
+<li><b>API</b><span>Доступ к подготовленным наборам для RAG-сценариев.</span></li>
+</ul>
+</div></section>
+
+<section id="deploy"><div class="wrap">
+<h2>Развёртывание и подключения</h2>
+<div class="dep">
+<div><h3>В облаке</h3><p>Платформа размещается в облаке.</p></div>
+<div><h3>В инфраструктуре клиента</h3><p>Платформа разворачивается у вас. Где обрабатываются данные, зависит от выбранной конфигурации и подключения модели.</p></div>
+</div>
+<p style="margin-top:24px">Статусы, логи, ошибки и соблюдение SLA доступны на отдельной вкладке. Доступом управляют через административную панель.</p>
+<div class="src"><span>Доступные источники:</span><div><span class="chip">PostgreSQL</span><span class="chip">MongoDB</span></div></div>
+<div class="src" style="margin-top:12px"><span>В планах:</span><div><span class="chip plan">Excel</span><span class="chip plan">расширение списка подключений</span></div></div>
+</div></section>
+
+<section id="faq" style="background:var(--surf)"><div class="wrap">
+<h2>Вопросы и ответы</h2>
+<div class="faq">
+<details><summary>Для кого платформа?</summary><p>Для компаний, которым нужно регулярно готовить данные для аналитики и ИИ. Потоки создают команды, владеющие SQL и PySpark. Каталог, lineage и результаты качества полезны и аналитикам, и владельцам данных.</p></details>
+<details><summary>Какие языки поддерживаются?</summary><p>SQL, Spark SQL и PySpark. Зависимости между задачами вы задаёте сами, DAG платформа генерирует.</p></details>
+<details><summary>Какие источники подключаются?</summary><p>Сейчас работают PostgreSQL и MongoDB. Excel и другие источники в планах.</p></details>
+<details><summary>Можно ли развернуть в инфраструктуре компании?</summary><p>Да. Платформа доступна как в облаке, так и в инфраструктуре клиента.</p></details>
+<details><summary>Как связаны каталог, lineage и качество?</summary><p>У каждого объекта единый идентификатор. По нему каталог, происхождение данных и результаты проверок связаны между собой, а сведения обновляются по успешным запускам.</p></details>
+<details><summary>Как данные используются для RAG?</summary><p>Подготовленные наборы предоставляются через API с фиксацией версий, схемой и описаниями полей. Сами механизмы работы модели зависят от выбранной конфигурации.</p></details>
+</div>
+</div></section>
+
+<section class="final"><div class="wrap">
+<h2>Обсудим, как подготовить ваши данные для аналитики и ИИ</h2>
+<p>Покажем платформу на сценарии, близком к вашему.</p>
+<button class="btn" data-demo>Запросить демо</button>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+<div><b data-name>Платформа данных</b><br>Подготовка данных для аналитики и ИИ.</div>
+<div id="contact"></div>
+</div></footer>
+
+<dialog id="dlg" aria-labelledby="dt"><h2 id="dt">Запросить демонстрацию</h2>
+<p>Контактный канал для записи на демо пока не настроен. Данные здесь не собираются и не отправляются.</p>
+<button class="btn" id="close">Закрыть</button></dialog>
+
+<script>
+const CONFIG={name:"",email:"",demoLink:"",legal:""};
+const NAME=CONFIG.name||"Платформа данных";
+document.title=NAME+" — подготовка данных для аналитики и ИИ";
+document.querySelectorAll("[data-name]").forEach(e=>e.textContent=NAME);
+const c=document.getElementById("contact");
+if(CONFIG.email){const a=document.createElement("a");a.href="mailto:"+CONFIG.email;a.textContent=CONFIG.email;c.append(a)}
+if(CONFIG.legal){const s=document.createElement("div");s.textContent=CONFIG.legal;c.append(s)}
+const dlg=document.getElementById("dlg");
+document.querySelectorAll("[data-demo]").forEach(b=>b.addEventListener("click",()=>{
+ if(CONFIG.demoLink)window.open(CONFIG.demoLink,"_blank","noopener");
+ else if(CONFIG.email)location.href="mailto:"+CONFIG.email+"?subject="+encodeURIComponent("Запрос демонстрации платформы");
+ else dlg.showModal()}));
+document.getElementById("close").onclick=()=>dlg.close();
+const menu=document.getElementById("menu"),nav=document.getElementById("nav");
+menu.onclick=()=>{const o=nav.classList.toggle("open");menu.setAttribute("aria-expanded",o)};
+nav.addEventListener("click",e=>{if(e.target.tagName==="A"){nav.classList.remove("open");menu.setAttribute("aria-expanded","false")}});
+const N=(t,s,k)=>`<div class="node ${k||""}">${t}${s?`<small>${s}</small>`:""}</div>`;
+const V={
+"Поток":()=>`<h3>Граф задач: зависимости заданы пользователем</h3><div class="dag"><div class="col">${N("customers","PostgreSQL")}${N("orders","PostgreSQL")}${N("order_items","PostgreSQL")}${N("ref_products","MongoDB")}</div><span class="arrow">→</span><div class="col">${N("stg_orders","Spark SQL","t")}${N("stg_items","SQL","t")}</div><span class="arrow">→</span><div class="col">${N("mart_sales","PySpark","t")}</div><span class="arrow">→</span><div class="col">${N("API для RAG","версия данных зафиксирована")}</div></div>`,
+"Каталог":()=>`<h3>mart_sales</h3><div class="meta"><span>Источник: stg_orders, stg_items</span><span>Владелец данных: назначается</span><span>Ответственный за качество: назначается</span><span>Обновлено: по последнему запуску</span></div><table class="cat"><tr><th>Поле</th><th>Тип</th><th>Описание</th><th>Бизнес-термин</th></tr><tr><td>order_id</td><td>bigint</td><td>Идентификатор заказа</td><td>Заказ</td></tr><tr><td>customer_id</td><td>bigint</td><td>Ссылка на клиента</td><td>Клиент</td></tr><tr><td>order_total</td><td>decimal</td><td>Сумма заказа</td><td>Выручка</td></tr><tr><td>product_group</td><td>string</td><td><span class="tag">предложено ИИ</span> Группа товара</td><td>Категория</td></tr></table>`,
+"Lineage":()=>`<h3>От итогового поля к исходным</h3><div class="lin"><div><h4>Источники</h4><ul><li>order_items.price</li><li>order_items.quantity</li><li>orders.order_id</li></ul></div><div><h4>Преобразования</h4><ul><li>stg_items: price × quantity</li><li>stg_orders: join по order_id</li></ul></div><div><h4>Результат</h4><ul><li class="hl">mart_sales.order_total</li><li>Затронутые объекты: витрины и API-наборы, зависящие от поля</li></ul></div></div>`,
+"Качество":()=>`<h3>Проверки после шагов потока</h3><ul class="checks"><li><div>orders.order_id — уникальность<small>Базовый контроль</small></div><span class="tag ok">Пройдена</span></li><li><div>Полнота: stg_orders<small>Создаётся автоматически</small></div><span class="tag ok">Пройдена</span></li><li><div>Ссылочная целостность: orders → customers<small>Пользовательская проверка</small></div><span class="tag w">Предупреждение</span></li><li><div>Сверка числа записей: источник и результат<small>Реакция зависит от критичности</small></div><span class="tag ok">Пройдена</span></li></ul>`};
+const tl=document.querySelector(".tabs"),st=document.getElementById("stage");
+function show(n){[...tl.children].forEach(b=>{const s=b.dataset.t===n;b.setAttribute("aria-selected",s);b.tabIndex=s?0:-1});st.innerHTML=V[n]();st.setAttribute("aria-label",n)}
+Object.keys(V).forEach(n=>{const b=document.createElement("button");b.role="tab";b.textContent=n;b.dataset.t=n;b.onclick=()=>show(n);
+ b.onkeydown=e=>{const k=Object.keys(V),i=k.indexOf(n);let j=null;if(e.key==="ArrowRight")j=(i+1)%k.length;if(e.key==="ArrowLeft")j=(i+k.length-1)%k.length;if(j!==null){show(k[j]);tl.children[j].focus()}};tl.append(b)});
+show("Поток");
+</script>
+</body>
+</html>
